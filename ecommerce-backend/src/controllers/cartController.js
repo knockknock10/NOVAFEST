@@ -21,6 +21,10 @@ export const getCart = catchAsync(async (req, res, next) => {
 export const addToCart = catchAsync(async (req, res, next) => {
   const { productId, quantity = 1 } = req.body;
 
+  if (!Number.isSafeInteger(quantity) || quantity < 1) {
+    return next(new AppError('Quantity must be a positive integer', 400));
+  }
+
   const product = await Product.findById(productId);
   if (!product) {
     return next(new AppError('No product found with that ID', 404));
@@ -36,7 +40,11 @@ export const addToCart = catchAsync(async (req, res, next) => {
   );
 
   if (existingItemIndex > -1) {
-    cart.items[existingItemIndex].quantity += quantity;
+    const totalQuantity = cart.items[existingItemIndex].quantity + quantity;
+    if (!Number.isSafeInteger(totalQuantity)) {
+      return next(new AppError('Quantity is too large', 400));
+    }
+    cart.items[existingItemIndex].quantity = totalQuantity;
   } else {
     cart.items.push({
       product: productId,
@@ -60,8 +68,8 @@ export const updateCartItem = catchAsync(async (req, res, next) => {
   const { quantity } = req.body;
   const { productId } = req.params;
 
-  if (quantity < 1) {
-    return next(new AppError('Quantity must be at least 1', 400));
+  if (!Number.isSafeInteger(quantity) || quantity < 1) {
+    return next(new AppError('Quantity must be a positive integer', 400));
   }
 
   const cart = await Cart.findOne({ user: req.user.id });
