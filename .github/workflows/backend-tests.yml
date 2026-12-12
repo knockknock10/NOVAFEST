@@ -1,0 +1,28 @@
+name: Backend tests
+on:
+  pull_request:
+    paths:
+      - 'ecommerce-backend/**'
+      - '.github/workflows/backend-tests.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'ecommerce-backend/**'
+      - '.github/workflows/backend-tests.yml'
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ecommerce-backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: ecommerce-backend/package-lock.json
+      - run: npm ci
+      - run: node --test tests/*.test.js

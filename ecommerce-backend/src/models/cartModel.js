@@ -37,9 +37,8 @@ const cartSchema = new mongoose.Schema(
   }
 );
 
-cartSchema.pre('save', function (next) {
+cartSchema.pre('save', function () {
   this.totalPrice = this.items.reduce((acc, item) => acc + item.quantity * item.price, 0);
-  next();
 });
 
 const Cart = mongoose.model('Cart', cartSchema);
